@@ -1,9 +1,15 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../database/client";
 import { deviceTokens } from "../../database/schema";
-import type { RegisterDeviceRequest } from "./device.schema";
 
+import type {
+  RegisterDeviceRequest,
+  DeactivateDeviceRequest,
+  DeactivateAllDevicesRequest,
+} from "./device.schema";
+
+// Register or reactivate a device.
 export const registerDevice = async (request: RegisterDeviceRequest) => {
   const now = new Date();
 
@@ -37,4 +43,56 @@ export const registerDevice = async (request: RegisterDeviceRequest) => {
     });
 
   return device;
+};
+
+// Deactivate one device belonging to a user.
+export const deactivateDevice = async (request: DeactivateDeviceRequest) => {
+  const [device] = await db
+    .update(deviceTokens)
+    .set({
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(deviceTokens.userId, request.userId),
+        eq(deviceTokens.token, request.token),
+        eq(deviceTokens.isActive, true),
+      ),
+    )
+    .returning({
+      id: deviceTokens.id,
+      userId: deviceTokens.userId,
+      isActive: deviceTokens.isActive,
+    });
+
+  return {
+    deactivated: Boolean(device),
+    device: device ?? null,
+  };
+};
+
+// Deactivate all devices belonging to a user.
+export const deactivateAllDevices = async (
+  request: DeactivateAllDevicesRequest,
+) => {
+  const devices = await db
+    .update(deviceTokens)
+    .set({
+      isActive: false,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(deviceTokens.userId, request.userId),
+        eq(deviceTokens.isActive, true),
+      ),
+    )
+    .returning({
+      id: deviceTokens.id,
+    });
+
+  return {
+    deactivatedCount: devices.length,
+  };
 };

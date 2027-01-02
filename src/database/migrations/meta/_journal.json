@@ -8,6 +8,20 @@
       "when": 1798628884603,
       "tag": "0000_natural_wild_child",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798886686181,
+      "tag": "0001_acoustic_blackheart",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798887741322,
+      "tag": "0002_colorful_wither",
+      "breakpoints": true
     }
   ]
 }
